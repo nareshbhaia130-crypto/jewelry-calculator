@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7c2d12" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <title>Jewelry Calculator — Dignity Jewels & શ્રી krishna જવેલરી</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #fdf8f3; color: #1c1917; padding-bottom: 92px; }
+    header {
+      background: linear-gradient(135deg, #7c2d12, #9a3412);
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .lang-btn {
+      background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    }
+    .store-tabs { display: flex; gap: 8px; margin-top: 10px; }
+    .store-tab {
+      flex: 1; padding: 7px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35);
+      background: transparent; color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .store-tab.active { background: #fff; color: #7c2d12; }
+    main { max-width: 460px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid #f0e4d7; box-shadow: 0 2px 6px rgba(124,45,18,0.05);
+    }
+    .card-title { font-size: 13px; font-weight: 700; color: #7c2d12; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: #57534e; margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 10px 11px; font-size: 15px; border: 1.5px solid #e7d9ca;
+      border-radius: 10px; background: #fffdf9; color: #1c1917; outline: none;
+    }
+    input:focus, select:focus { border-color: #9a3412; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0;
+    }
+    .switch {
+      display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;
+    }
+    .switch input { width: 20px; height: 20px; accent-color: #7c2d12; }
+    .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; }
+    .row.muted { color: #57534e; }
+    .row.deduct { color: #15803d; font-weight: 600; }
+    .row.total {
+      border-top: 1.5px dashed #d6c5b3; margin-top: 6px; padding-top: 9px;
+      font-size: 17px; font-weight: 800; color: #7c2d12;
+    }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn {
+      flex: 1; padding: 11px; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-copy { background: #f5ebe0; color: #7c2d12; }
+    .btn-reset { background: #fee2e2; color: #991b1b; }
+    .sticky-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #1c1917; color: #fff;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; z-index: 30; box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+    }
+    .sticky-total .lbl { font-size: 11px; color: #d6d3d1; }
+    .sticky-total .val { font-size: 20px; font-weight: 800; color: #fde68a; }
+    .wa-btn {
+      background: #16a34a; color: #fff; border: none; border-radius: 12px;
+      padding: 12px 16px; font-size: 14px; font-weight: 700; white-space: nowrap;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div>
+        <div class="brand" id="storeTitle">Dignity Jewels</div>
+        <div class="sub" id="storeAddr">B-402 Shine Superb, Gota, Ahmedabad</div>
+      </div>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN / ગુ</button>
+    </div>
+    <div class="store-tabs">
+      <button class="store-tab active" id="tabDignity" onclick="setStore('dignity')">Dignity Jewels</button>
+      <button class="store-tab" id="tabKJ" onclick="setStore('kj')">શ્રી krishna જવેલરી (KJ)</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="card-title" data-gu="૧. આઇટમ અને દર" data-en="1. Item & Rate">૧. આઇટમ અને દર</div>
+      <div class="grid-2">
+        <div>
+          <label data-gu="કેટેગરી / કેરેટ" data-en="Category / Purity">કેટેગરી / કેરેટ</label>
+          <select id="purity" onchange="onPurityChange()">
+            <option value="24K">Gold 24K (999)</option>
+            <option value="22K" selected>Gold 22K (916)</option>
+            <option value="18K">Gold 18K (750)</option>
+            <option value="14K">Gold 14K (585)</option>
+            <option value="9K">Gold 9K (375)</option>
+            <option value="925">Silver 925</option>
+            <option value="IM">Imitation (Fixed)</option>
+          </select>
+        </div>
+        <div id="rateWrap">
+          <label id="rateLabel" data-gu="દર (₹ / ગ્રામ)" data-en="Rate (₹ / gm)">દર (₹ / ગ્રામ)</label>
+          <input type="number" id="rate" inputmode="decimal" value="8500" oninput="calc()" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 10px;" id="weightWrap">
+        <div>
+          <label data-gu="ગ્રોસ વજન (g)" data-en="Gross Wt (g)">ગ્રોસ વજન (g)</label>
+          <input type="number" id="grossWt" inputmode="decimal" step="0.01" placeholder="10.00" oninput="calc()" />
+        </div>
+        <div>
+          <label data-gu="સ્ટોન/લેસ (g)" data-en="Stone/Less (g)">સ્ટોન/લેસ (g)</label>
+          <input type="number" id="stoneWt" inputmode="decimal" step="0.01" value="0" oninput="calc()" />
+        </div>
+      </div>
+
+      <div id="fixedPriceWrap" class="hidden" style="margin-top: 10px;">
+        <label data-gu="ફિક્સ કિંમત (₹)" data-en="Fixed Price (₹)">ફિક્સ કિંમત (₹)</label>
+        <input type="number" id="fixedPrice" inputmode="decimal" value="0" oninput="calc()" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-gu="૨. મેકિંગ અને વધારાના ચાર્જ" data-en="2. Making & Extra Charges">૨. મેકિંગ અને વધારાના ચાર્જ</div>
+      <div class="grid-2">
+        <div>
+          <label data-gu="મેકિંગ પ્રકાર" data-en="Making Type">મેકિંગ પ્રકાર</label>
+          <select id="makingType" onchange="calc()">
+            <option value="pct">ટકા (%)</option>
+            <option value="gm">₹ / ગ્રામ</option>
+            <option value="flat">ફ્લેટ ₹</option>
+          </select>
+        </div>
+        <div>
+          <label data-gu="મેકિંગ મૂલ્ય" data-en="Making Value">મેકિંગ મૂલ્ય</label>
+          <input type="number" id="makingVal" inputmode="decimal" value="12" oninput="calc()" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 10px;">
+        <div>
+          <label data-gu="હોલમાર્ક / HUID (₹)" data-en="Hallmark / HUID (₹)">હોલમાર્ક / HUID (₹)</label>
+          <input type="number" id="hallmark" inputmode="decimal" value="0" oninput="calc()" />
+        </div>
+        <div>
+          <label data-gu="સ્ટોન / અન્ય ચાર્જ (₹)" data-en="Stone / Extra (₹)">સ્ટોન / અન્ય ચાર્જ (₹)</label>
+          <input type="number" id="extra" inputmode="decimal" value="0" oninput="calc()" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 10px;">
+        <div>
+          <label data-gu="ડિસ્કાઉન્ટ (₹)" data-en="Discount (₹)">ડિસ્કાઉન્ટ (₹)</label>
+          <input type="number" id="discount" inputmode="decimal" value="0" oninput="calc()" />
+        </div>
+        <div>
+          <label data-gu="જૂનું સોનું / એક્સચેન્જ (₹)" data-en="Old Gold Exchange (₹)">જૂનું સોનું / એક્સચેન્જ (₹)</label>
+          <input type="number" id="oldGold" inputmode="decimal" value="0" oninput="calc()" />
+        </div>
+      </div>
+
+      <div class="toggle-row" style="margin-top: 8px;">
+        <label class="switch">
+          <input type="checkbox" id="gstToggle" checked onchange="calc()" />
+          <span data-gu="3% GST ઉમેરો" data-en="Add 3% GST">3% GST ઉમેરો</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-gu="૩. બિલ વિગત" data-en="3. Bill Breakdown">૩. બિલ વિગત</div>
+      <div class="row muted"><span data-gu="નેટ વજન" data-en="Net Weight">નેટ વજન</span><span id="outNetWt">0.00 g</span></div>
+      <div class="row"><span data-gu="મેટલ કિંમત" data-en="Metal Value">મેટલ કિંમત</span><span id="outMetal">₹0</span></div>
+      <div class="row"><span data-gu="મેકિંગ ચાર્જ" data-en="Making Charges">મેકિંગ ચાર્જ</span><span id="outMaking">₹0</span></div>
+      <div class="row"><span data-gu="હોલમાર્ક + સ્ટોન/અન્ય" data-en="Hallmark + Extra">હોલમાર્ક + સ્ટોન/અન્ય</span><span id="outExtra">₹0</span></div>
+      <div class="row deduct" id="rowDisc"><span data-gu="ડિસ્કાઉન્ટ" data-en="Discount">ડિસ્કાઉન્ટ</span><span id="outDisc">-₹0</span></div>
+      <div class="row"><span data-gu="સબટોટલ" data-en="Subtotal">સબટોટલ</span><span id="outSub">₹0</span></div>
+      <div class="row"><span data-gu="GST (3%)" data-en="GST (3%)">GST (3%)</span><span id="outGst">₹0</span></div>
+      <div class="row deduct" id="rowOld"><span data-gu="જૂનું સોનું બાદ" data-en="Less Old Gold">જૂનું સોનું બાદ</span><span id="outOld">-₹0</span></div>
+      <div class="row total"><span data-gu="કુલ રકમ" data-en="Final Total">કુલ રકમ</span><span id="outTotal">₹0</span></div>
+
+      <div class="actions">
+        <button class="btn btn-copy" onclick="copyBill()" data-gu="કોપી કરો" data-en="Copy Bill">કોપી કરો</button>
+        <button class="btn btn-reset" onclick="resetForm()" data-gu="રીસેટ" data-en="Reset">રીસેટ</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="sticky-bar">
+    <div class="sticky-total">
+      <div class="lbl" data-gu="કુલ ચુકવવાપાત્ર રકમ" data-en="Payable Total">કુલ ચુકવવાપાત્ર રકમ</div>
+      <div class="val" id="stickyTotal">₹0</div>
+    </div>
+    <button class="wa-btn" onclick="shareWhatsApp()" data-gu="WhatsApp બિલ" data-en="WhatsApp Bill">WhatsApp બિલ</button>
+  </div>
+
+  <script>
+    let lang = 'gu';
+    let store = 'dignity';
+    let lastBillText = '';
+
+    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+    function setStore(s) {
+      store = s;
+      document.getElementById('tabDignity').classList.toggle('active', s === 'dignity');
+      document.getElementById('tabKJ').classList.toggle('active', s === 'kj');
+      document.getElementById('storeTitle').textContent = s === 'dignity' ? 'Dignity Jewels' : 'શ્રી krishna જવેલરી (KJ)';
+      saveState();
+      calc();
+    }
+
+    function toggleLang() {
+      lang = lang === 'gu' ? 'en' : 'gu';
+      document.querySelectorAll('[data-gu]').forEach(el => {
+        el.textContent = el.getAttribute(lang === 'gu' ? 'data-gu' : 'data-en');
+      });
+      calc();
+    }
+
+    function onPurityChange() {
+      const p = document.getElementById('purity').value;
+      const isIm = p === 'IM';
+      document.getElementById('rateWrap').classList.toggle('hidden', isIm);
+      document.getElementById('weightWrap').classList.toggle('hidden', isIm);
+      document.getElementById('fixedPriceWrap').classList.toggle('hidden', !isIm);
+      calc();
+    }
+
+    function getVal(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function calc() {
+      const p = document.getElementById('purity').value;
+      const isIm = p === 'IM';
+      const gross = getVal('grossWt');
+      const stone = getVal('stoneWt');
+      const net = Math.max(0, gross - stone);
+      const rate = getVal('rate');
+
+      const metal = isIm ? getVal('fixedPrice') : net * rate;
+      const mType = document.getElementById('makingType').value;
+      const mVal = getVal('makingVal');
+      let making = 0;
+      if (!isIm) {
+        if (mType === 'pct') making = metal * (mVal / 100);
+        else if (mType === 'gm') making = net * mVal;
+        else making = mVal;
+      }
+
+      const extra = getVal('hallmark') + getVal('extra');
+      const disc = getVal('discount');
+      const oldGold = getVal('oldGold');
+      const sub = Math.max(0, metal + making + extra - disc);
+      const gst = document.getElementById('gstToggle').checked ? sub * 0.03 : 0;
+      const total = Math.max(0, sub + gst - oldGold);
+
+      document.getElementById('outNetWt').textContent = isIm ? '-' : net.toFixed(2) + ' g';
+      document.getElementById('outMetal').textContent = fmt(metal);
+      document.getElementById('outMaking').textContent = fmt(making);
+      document.getElementById('outExtra').textContent = fmt(extra);
+      document.getElementById('outDisc').textContent = '-' + fmt(disc);
+      document.getElementById('outSub').textContent = fmt(sub);
+      document.getElementById('outGst').textContent = fmt(gst);
+      document.getElementById('outOld').textContent = '-' + fmt(oldGold);
+      document.getElementById('outTotal').textContent = fmt(total);
+      document.getElementById('stickyTotal').textContent = fmt(total);
+
+      const sName = store === 'dignity' ? 'Dignity Jewels' : 'શ્રી krishna જવેલરી (KJ)';
+      lastBillText =
+`*${sName}*
+B-402 Shine Superb, Gota, Ahmedabad
+------------------------
+${p}${isIm ? '' : `\nGross: ${gross.toFixed(2)}g | Net: ${net.toFixed(2)}g\nRate: ${fmt(rate)}/g`}
+Metal: ${fmt(metal)}
+Making: ${fmt(making)}
+Hallmark/Extra: ${fmt(extra)}${disc > 0 ? `\nDiscount: -${fmt(disc)}` : ''}
+Subtotal: ${fmt(sub)}${gst > 0 ? `\nGST (3%): ${fmt(gst)}` : ''}${oldGold > 0 ? `\nLess Old Gold: -${fmt(oldGold)}` : ''}
+*Total: ${fmt(total)}*`;
+
+      saveState();
+    }
+
+    function shareWhatsApp() {
+      const url = 'https://wa.me/?text=' + encodeURIComponent(lastBillText);
+      window.open(url, '_blank');
+    }
+
+    function copyBill() {
+      navigator.clipboard.writeText(lastBillText).then(() => {
+        alert(lang === 'gu' ? 'બિલ કોપી થઈ ગયું!' : 'Bill copied!');
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('grossWt').value = '';
+      document.getElementById('stoneWt').value = '0';
+      document.getElementById('fixedPrice').value = '0';
+      document.getElementById('hallmark').value = '0';
+      document.getElementById('extra').value = '0';
+      document.getElementById('discount').value = '0';
+      document.getElementById('oldGold').value = '0';
+      calc();
+    }
+
+    function saveState() {
+      const state = {
+        store,
+        rate: document.getElementById('rate').value,
+        makingType: document.getElementById('makingType').value,
+        makingVal: document.getElementById('makingVal').value
+      };
+      localStorage.setItem('kj_calc_state', JSON.stringify(state));
+    }
+
+    (function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem('kj_calc_state') || '{}');
+        if (s.rate) document.getElementById('rate').value = s.rate;
+        if (s.makingType) document.getElementById('makingType').value = s.makingType;
+        if (s.makingVal) document.getElementById('makingVal').value = s.makingVal;
+        if (s.store) setStore(s.store);
+      } catch (e) {}
+      onPurityChange();
+    })();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').catch(error => {
+        console.error('Could not register the offline app worker:', error);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Dignity Jewels Calculator",
+  "short_name": "Jewels Calc",
+  "description": "Gujarati-English jewelry pricing calculator",
+  "lang": "gu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdf8f3",
+  "theme_color": "#7c2d12",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
